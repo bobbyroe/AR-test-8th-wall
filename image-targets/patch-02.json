@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/patch-02_luminance.png",
+  "metadata": null,
+  "name": "patch-02",
+  "type": "PLANAR",
+  "properties": {
+    "top": 160,
+    "left": 295,
+    "width": 810,
+    "height": 1080,
+    "isRotated": false,
+    "originalWidth": 1400,
+    "originalHeight": 1400
+  },
+  "resources": {
+    "originalImage": "patch-02_original.png",
+    "croppedImage": "patch-02_cropped.png",
+    "thumbnailImage": "patch-02_thumbnail.png",
+    "luminanceImage": "patch-02_luminance.png"
+  },
+  "created": 1798241601084,
+  "updated": 1798241601084
+}

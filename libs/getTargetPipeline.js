@@ -1,0 +1,85 @@
+import * as THREE from "three";
+import getKnot from "./getKnot.js";
+import getPatchOverlay from "./getPatchOverlay.js";
+import getScanHint from "./getScanHint.js";
+
+// Anchor space: 1 unit = height of the cropped target, +Z points out of the image
+export default function getTargetPipeline({ targetNames = [] } = {}) {
+  const anchor = new THREE.Group();
+  anchor.visible = false;
+
+  const overlay = getPatchOverlay();
+  anchor.add(overlay.mesh);
+
+  const knot = getKnot();
+  anchor.add(knot.mesh);
+
+  const hint = getScanHint();
+
+  // Several targets can match the one patch, so follow a single target
+  // until it's lost, then hand over to another that's still in view.
+  const inView = new Map();
+  let activeName = null;
+
+  function placeAnchor({ position, rotation, scale }) {
+    anchor.position.copy(position);
+    anchor.quaternion.copy(rotation);
+    anchor.scale.setScalar(scale);
+  }
+
+  function showTarget({ detail }) {
+    if (!targetNames.includes(detail.name)) return;
+    inView.set(detail.name, detail);
+    activeName ??= detail.name;
+    if (detail.name !== activeName) return;
+    placeAnchor(detail);
+    anchor.visible = true;
+    hint.setVisible(false);
+  }
+
+  function hideTarget({ detail }) {
+    inView.delete(detail.name);
+    if (detail.name !== activeName) return;
+    const [next] = inView.values();
+    activeName = next?.name ?? null;
+    if (next) placeAnchor(next);
+    anchor.visible = Boolean(next);
+    hint.setVisible(!next);
+  }
+
+  function onStart() {
+    const { scene, camera } = XR8.Threejs.xrScene();
+    scene.add(anchor);
+    hint.setVisible(true);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 2.0);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffeedd, 3.0);
+    keyLight.position.set(1, 3, 2);
+    scene.add(keyLight);
+
+    // 8th Wall needs a starting height above y = 0
+    camera.position.set(0, 2, 0);
+    XR8.XrController.updateCameraProjectionMatrix({
+      origin: camera.position,
+      facing: camera.quaternion,
+    });
+  }
+
+  function onUpdate() {
+    const t = performance.now() * 0.001;
+    knot.update(t);
+  }
+
+  return {
+    name: "patch-target",
+    onStart,
+    onUpdate,
+    listeners: [
+      { event: "reality.imagefound", process: showTarget },
+      { event: "reality.imageupdated", process: showTarget },
+      { event: "reality.imagelost", process: hideTarget },
+    ],
+  };
+}
