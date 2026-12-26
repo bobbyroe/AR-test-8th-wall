@@ -23,6 +23,7 @@ cloudflared tunnel --url http://localhost:8080
 
 - `index.js`: loads the target and starts 8th Wall
 - `libs/getTargetPipeline.js`: lights, camera and the `anchor` group that follows the patch
+- `libs/getCameraEnvironment.js`: lighting and reflections from the camera image
 - `libs/getKnot.js`: the floating torus knot
 - `libs/getPatchOverlay.js`: green disc for checking alignment
 - `libs/getScanHint.js`: message shown until the patch is found
@@ -36,6 +37,12 @@ Add content to `anchor`. One unit is the height of the cropped target, and +Z po
 On phones, world tracking keeps the content in place when the patch is lost, then eases it back into line when the patch is found again. The content stays at that spot in the room, so it won't follow a patch that moves while out of view.
 
 Desktops have no motion sensors, so they track the image only and hide the content when it's lost.
+
+## Lighting
+
+`scene.environment` is built from the live camera image and refreshed about 10 times a second. The camera only sees what's in front of it, so the image is mirrored to fill in the rest of the room: colors match, but reflections aren't accurate. Any `MeshStandardMaterial` picks it up, and shinier materials show it more.
+
+If a phone struggles, raise `interval` in `getCameraEnvironment()`.
 
 ## Targets
 

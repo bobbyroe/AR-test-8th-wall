@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import getCameraEnvironment from "./getCameraEnvironment.js";
 import getKnot from "./getKnot.js";
 import getPatchOverlay from "./getPatchOverlay.js";
 import getScanHint from "./getScanHint.js";
@@ -15,6 +16,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
   anchor.add(knot.mesh);
 
   const hint = getScanHint();
+  let environment = null;
 
   // Several targets can match the one patch, so follow a single target
   // until it's lost, then hand over to another that's still in view.
@@ -67,14 +69,17 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
   }
 
   function onStart() {
-    const { scene, camera } = XR8.Threejs.xrScene();
+    const { scene, camera, renderer, cameraTexture } = XR8.Threejs.xrScene();
     scene.add(anchor);
     hint.setVisible(true);
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 2.0);
+    environment = getCameraEnvironment({ camera, cameraTexture, renderer, scene });
+
+    // the camera image can't tell us where the light comes from, so keep a soft key light
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.3);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffeedd, 3.0);
+    const keyLight = new THREE.DirectionalLight(0xffeedd, 1.0);
     keyLight.position.set(1, 3, 2);
     scene.add(keyLight);
 
@@ -90,6 +95,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     const t = performance.now() * 0.001;
     if (isPersistent) moveAnchor(1 - Math.exp(-easeRate * (t - lastTime)));
     lastTime = t;
+    environment?.update(t);
     knot.update(t);
   }
 
