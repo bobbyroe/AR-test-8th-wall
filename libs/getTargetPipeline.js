@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import getCameraBackdrop from "./getCameraBackdrop.js";
 import getCameraEnvironment from "./getCameraEnvironment.js";
-import getPatchOverlay from "./getPatchOverlay.js";
+import getPatchShadow from "./getPatchShadow.js";
 import getScanHint from "./getScanHint.js";
 import getText from "./getText.js";
 
@@ -10,8 +10,8 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
   const anchor = new THREE.Group();
   anchor.visible = false;
 
-  const overlay = getPatchOverlay();
-  anchor.add(overlay.mesh);
+  const shadow = getPatchShadow();
+  anchor.add(shadow.mesh);
 
   const text = getText();
   anchor.add(text.mesh);
@@ -80,13 +80,12 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
 
     environment = getCameraEnvironment({ camera, cameraTexture, renderer, scene });
 
-    // the camera image can't tell us where the light comes from, so keep a soft key light
+    // the key light is in getPatchShadow, since the camera image can't tell us
+    // where the light comes from
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.3);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffeedd, 1.0);
-    keyLight.position.set(1, 3, 2);
-    scene.add(keyLight);
+    renderer.shadowMap.enabled = true;
 
     // 8th Wall needs a starting height above y = 0
     camera.position.set(0, 2, 0);
@@ -102,6 +101,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     lastTime = t;
     backdrop?.update();
     environment?.update(t);
+    shadow.update();
     text.update(t);
   }
 

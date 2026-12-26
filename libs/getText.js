@@ -6,13 +6,13 @@ import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 // The font file only holds 天山 and katakana. See the README to add characters.
 export default function getText({
   bevel = 0.02,
-  color = "#ff5533",
+  color = "#4a6bff",
   depth = 0.08,
   path = "./fonts/yuji-syuku-subset.json",
   size = 0.42,
   spacing = 0.92, // distance between stacked characters, relative to size
   text = "天山",
-  z = 0.08, // gap between the patch and the lowest character
+  z = 0.14, // height of the text's center above the patch
 } = {}) {
   const mat = new THREE.MeshPhysicalMaterial({
     color,
@@ -22,8 +22,7 @@ export default function getText({
     thickness: 0.3,
   });
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
-  // stands the text up, so it rises out of the patch and faces its bottom edge
-  mesh.rotation.x = Math.PI / 2;
+  mesh.castShadow = true;
   mesh.position.z = z;
   mesh.visible = false;
 
@@ -45,13 +44,10 @@ export default function getText({
     // TextGeometry is flat shaded, so blend the normals across the rounded edges
     mesh.geometry = toCreasedNormals(geo, Math.PI / 3);
     mesh.geometry.center();
-    mesh.geometry.translate(0, -mesh.geometry.boundingBox.min.y, 0);
     mesh.visible = true;
   });
 
-  // sways rather than spins, so the text never reads backwards
   function update(t) {
-    mesh.rotation.y = Math.sin(t * 0.6) * 0.25;
     mesh.position.z = z + Math.sin(t * 1.5) * 0.03;
   }
 
