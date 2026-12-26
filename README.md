@@ -25,7 +25,7 @@ cloudflared tunnel --url http://localhost:8080
 - `libs/getTargetPipeline.js`: lights, camera and the `anchor` group that follows the patch
 - `libs/getCameraBackdrop.js`: draws the camera feed inside the scene, so glass materials can refract it
 - `libs/getCameraEnvironment.js`: lighting and reflections from the camera image
-- `libs/getText.js`: the floating glass 天山
+- `libs/getText.js`: the glass 天山 standing on the patch
 - `libs/getPatchOverlay.js`: green disc for checking alignment
 - `libs/getScanHint.js`: message shown until the patch is found
 - `libs/getDebugPipeline.js`: status readout for `?debug`
