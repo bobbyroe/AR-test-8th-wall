@@ -26,6 +26,7 @@ cloudflared tunnel --url http://localhost:8080
 - `libs/getCameraBackdrop.js`: draws the camera feed inside the scene, so glass materials can refract it
 - `libs/getCameraEnvironment.js`: lighting and reflections from the camera image
 - `libs/getKnot.js`: the floating torus knot
+- `libs/getOccluder.js`: hides content that is still below the patch
 - `libs/getPatchOverlay.js`: green disc for checking alignment
 - `libs/getScanHint.js`: message shown until the patch is found
 - `libs/getDebugPipeline.js`: status readout for `?debug`
