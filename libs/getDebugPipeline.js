@@ -1,5 +1,5 @@
 // Add ?debug to the URL to use. Press "s" to save the current frame as a PNG.
-export default function getDebugPipeline() {
+export default function getDebugPipeline({ hasWorldTracking = false } = {}) {
   const hud = document.createElement("pre");
   hud.style.cssText =
     "position:fixed;top:0;left:0;margin:0;padding:12px;z-index:10;pointer-events:none;color:#fff;background:#000a;font:14px/1.5 monospace";
@@ -8,11 +8,12 @@ export default function getDebugPipeline() {
   let status = "starting";
   let video = "?";
   const inView = new Set();
+  let world = hasWorldTracking ? "starting" : "off";
   let numFound = 0;
   let needsSnapshot = false;
 
   function draw() {
-    hud.textContent = `target: ${inView.size ? [...inView].join(", ") : status}\nfound:  ${numFound}x\ncamera: ${video}\n"s" saves a frame`;
+    hud.textContent = `target: ${inView.size ? [...inView].join(", ") : status}\nfound:  ${numFound}x\nworld:  ${world}\ncamera: ${video}\n"s" saves a frame`;
   }
   draw();
 
@@ -46,6 +47,14 @@ export default function getDebugPipeline() {
     onVideoSizeChange: setVideoSize,
     onRender,
     listeners: [
+      {
+        event: "reality.trackingstatus",
+        process: ({ detail }) => {
+          if (!hasWorldTracking) return;
+          world = `${detail.status} ${detail.reason}`;
+          draw();
+        },
+      },
       { event: "reality.imageloading", process: () => setStatus("loading") },
       { event: "reality.imagescanning", process: () => setStatus("scanning") },
       {

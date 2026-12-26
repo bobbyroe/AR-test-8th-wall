@@ -22,9 +22,14 @@ async function main() {
     });
   }
 
+  // world tracking needs a phone's motion sensors, so desktops track the image only
+  const hasWorldTracking = XR8.XrDevice.isDeviceBrowserCompatible({
+    allowedDevices: XR8.XrConfig.device().MOBILE,
+  });
+
   // must be configured before the pipeline modules are created
   XR8.XrController.configure({
-    disableWorldTracking: true,
+    disableWorldTracking: !hasWorldTracking,
     imageTargetData,
   });
 
@@ -35,16 +40,16 @@ async function main() {
     XRExtras.FullWindowCanvas.pipelineModule(),
     XRExtras.Loading.pipelineModule(),
     XRExtras.RuntimeError.pipelineModule(),
-    getTargetPipeline({ targetNames }),
+    getTargetPipeline({ targetNames, isPersistent: hasWorldTracking }),
   ]);
 
   if (new URLSearchParams(window.location.search).has("debug")) {
-    XR8.addCameraPipelineModule(getDebugPipeline());
+    XR8.addCameraPipelineModule(getDebugPipeline({ hasWorldTracking }));
   }
 
   XR8.run({
     canvas: document.getElementById("camerafeed"),
-    // ANY allows desktop webcams, which only works with world tracking disabled
+    // ANY allows desktop webcams
     allowedDevices: XR8.XrConfig.device().ANY,
   });
 }

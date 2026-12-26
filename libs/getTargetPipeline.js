@@ -4,7 +4,7 @@ import getPatchOverlay from "./getPatchOverlay.js";
 import getScanHint from "./getScanHint.js";
 
 // Anchor space: 1 unit = height of the cropped target, +Z points out of the image
-export default function getTargetPipeline({ targetNames = [] } = {}) {
+export default function getTargetPipeline({ targetNames = [], isPersistent = false } = {}) {
   const anchor = new THREE.Group();
   anchor.visible = false;
 
@@ -21,10 +21,27 @@ export default function getTargetPipeline({ targetNames = [] } = {}) {
   const inView = new Map();
   let activeName = null;
 
+  // With world tracking the patch holds still while the camera moves, so easing
+  // hides jitter. Without it the patch does the moving, and easing would lag.
+  const goal = {
+    position: new THREE.Vector3(),
+    quaternion: new THREE.Quaternion(),
+    scale: new THREE.Vector3(1, 1, 1),
+  };
+  const easeRate = 12;
+  let lastTime = 0;
+
+  function moveAnchor(alpha) {
+    anchor.position.lerp(goal.position, alpha);
+    anchor.quaternion.slerp(goal.quaternion, alpha);
+    anchor.scale.lerp(goal.scale, alpha);
+  }
+
   function placeAnchor({ position, rotation, scale }) {
-    anchor.position.copy(position);
-    anchor.quaternion.copy(rotation);
-    anchor.scale.setScalar(scale);
+    goal.position.copy(position);
+    goal.quaternion.copy(rotation);
+    goal.scale.setScalar(scale);
+    if (!isPersistent || !anchor.visible) moveAnchor(1);
   }
 
   function showTarget({ detail }) {
@@ -43,6 +60,8 @@ export default function getTargetPipeline({ targetNames = [] } = {}) {
     const [next] = inView.values();
     activeName = next?.name ?? null;
     if (next) placeAnchor(next);
+    // with world tracking, leave the content where the patch was last seen
+    if (isPersistent) return;
     anchor.visible = Boolean(next);
     hint.setVisible(!next);
   }
@@ -69,6 +88,8 @@ export default function getTargetPipeline({ targetNames = [] } = {}) {
 
   function onUpdate() {
     const t = performance.now() * 0.001;
+    if (isPersistent) moveAnchor(1 - Math.exp(-easeRate * (t - lastTime)));
+    lastTime = t;
     knot.update(t);
   }
 
