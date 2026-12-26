@@ -36,7 +36,7 @@ export default function getCameraEnvironment({
   interval = 0.1,
   renderer,
   scene,
-  width = 256,
+  width = 512,
 } = {}) {
   const target = new THREE.WebGLRenderTarget(width, width / 2, {
     depthBuffer: false,
