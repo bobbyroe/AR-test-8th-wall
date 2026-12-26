@@ -25,7 +25,7 @@ cloudflared tunnel --url http://localhost:8080
 - `libs/getTargetPipeline.js`: lights, camera and the `anchor` group that follows the patch
 - `libs/getCameraBackdrop.js`: draws the camera feed inside the scene, so glass materials can refract it
 - `libs/getCameraEnvironment.js`: lighting and reflections from the camera image
-- `libs/getKnot.js`: the floating torus knot
+- `libs/getText.js`: the floating glass 天山
 - `libs/getPatchOverlay.js`: green disc for checking alignment
 - `libs/getScanHint.js`: message shown until the patch is found
 - `libs/getDebugPipeline.js`: status readout for `?debug`
@@ -44,6 +44,12 @@ Desktops have no motion sensors, so they track the image only and hide the conte
 `scene.environment` is built from the live camera image and refreshed about 10 times a second. The camera only sees what's in front of it, so the image is mirrored to fill in the rest of the room: colors match, but reflections aren't accurate. Any `MeshStandardMaterial` picks it up, and shinier materials show it more.
 
 If a phone struggles, raise `interval` in `getCameraEnvironment()`.
+
+## Font
+
+`fonts/yuji-syuku-subset.json` is [Yuji Syuku](https://github.com/Kinutafontfactory/Yuji) in three.js typeface format, cut down to 天山 and katakana because the full font is 8 MB. Any other character needs adding to the file first, for example by converting the original TTF with [facetype.js](https://gero3.github.io/facetype.js/) and restricting the character set.
+
+Yuji Syuku is licensed under the SIL Open Font License, in `fonts/OFL.txt`.
 
 ## Targets
 

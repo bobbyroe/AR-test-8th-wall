@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import getCameraBackdrop from "./getCameraBackdrop.js";
 import getCameraEnvironment from "./getCameraEnvironment.js";
-import getKnot from "./getKnot.js";
 import getPatchOverlay from "./getPatchOverlay.js";
 import getScanHint from "./getScanHint.js";
+import getText from "./getText.js";
 
 // Anchor space: 1 unit = height of the cropped target, +Z points out of the image
 export default function getTargetPipeline({ targetNames = [], isPersistent = false } = {}) {
@@ -13,8 +13,8 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
   const overlay = getPatchOverlay();
   anchor.add(overlay.mesh);
 
-  const knot = getKnot();
-  anchor.add(knot.mesh);
+  const text = getText();
+  anchor.add(text.mesh);
 
   const hint = getScanHint();
   let backdrop = null;
@@ -102,7 +102,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     lastTime = t;
     backdrop?.update();
     environment?.update(t);
-    knot.update(t);
+    text.update(t);
   }
 
   return {
