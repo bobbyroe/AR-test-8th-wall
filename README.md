@@ -33,7 +33,7 @@ cloudflared tunnel --url http://localhost:8080
 
 Add content to `anchor`. One unit is the height of the cropped target, and +Z points out of the patch.
 
-Tap or click anywhere to replay the entrance animation while the text is showing.
+Tap or click anywhere to replay the entrance animation while the text is showing. Each replay picks a new dark color.
 
 ## World tracking
 

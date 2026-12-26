@@ -56,6 +56,14 @@ export default function getText({
   let startTime = null;
   let shouldPlay = false;
 
+  // moves at least 60 degrees around the color wheel, so it never looks the same twice in a row
+  function setRandomColor() {
+    const { h } = mat.color.getHSL({}, THREE.SRGBColorSpace);
+    const hue = (h + THREE.MathUtils.randFloat(1 / 6, 5 / 6)) % 1;
+    const lightness = THREE.MathUtils.randFloat(0.25, 0.35);
+    mat.color.setHSL(hue, 0.85, lightness, THREE.SRGBColorSpace);
+  }
+
   function play() {
     shouldPlay = true;
   }
@@ -64,6 +72,7 @@ export default function getText({
   function update(t) {
     if (shouldPlay && chars.length) {
       shouldPlay = false;
+      if (startTime !== null) setRandomColor(); // the first entrance keeps the original color
       startTime = t;
     }
     if (startTime === null) return;
