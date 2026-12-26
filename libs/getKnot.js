@@ -1,8 +1,15 @@
 import * as THREE from "three";
 
-export default function getKnot({ color = 0xff0066, radius = 0.2, z = 0.45 } = {}) {
+export default function getKnot({ color = "#ffffff", radius = 0.2, z = 0.45 } = {}) {
   const geo = new THREE.TorusKnotGeometry(radius, radius * 0.35, 128, 32);
-  const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.9, roughness: 0.15 });
+  const mat = new THREE.MeshPhysicalMaterial({ 
+    color, 
+    metalness: 0, 
+    roughness: 0,
+    transmission: 1,
+    thickness: 2,
+    transparent: true
+  });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.z = z;
 

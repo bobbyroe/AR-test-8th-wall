@@ -23,6 +23,7 @@ cloudflared tunnel --url http://localhost:8080
 
 - `index.js`: loads the target and starts 8th Wall
 - `libs/getTargetPipeline.js`: lights, camera and the `anchor` group that follows the patch
+- `libs/getCameraBackdrop.js`: draws the camera feed inside the scene, so glass materials can refract it
 - `libs/getCameraEnvironment.js`: lighting and reflections from the camera image
 - `libs/getKnot.js`: the floating torus knot
 - `libs/getPatchOverlay.js`: green disc for checking alignment

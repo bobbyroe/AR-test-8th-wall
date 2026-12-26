@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import getCameraBackdrop from "./getCameraBackdrop.js";
 import getCameraEnvironment from "./getCameraEnvironment.js";
 import getKnot from "./getKnot.js";
 import getPatchOverlay from "./getPatchOverlay.js";
@@ -16,6 +17,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
   anchor.add(knot.mesh);
 
   const hint = getScanHint();
+  let backdrop = null;
   let environment = null;
 
   // Several targets can match the one patch, so follow a single target
@@ -73,6 +75,9 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     scene.add(anchor);
     hint.setVisible(true);
 
+    backdrop = getCameraBackdrop({ cameraTexture, renderer });
+    scene.add(backdrop.mesh);
+
     environment = getCameraEnvironment({ camera, cameraTexture, renderer, scene });
 
     // the camera image can't tell us where the light comes from, so keep a soft key light
@@ -95,6 +100,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     const t = performance.now() * 0.001;
     if (isPersistent) moveAnchor(1 - Math.exp(-easeRate * (t - lastTime)));
     lastTime = t;
+    backdrop?.update();
     environment?.update(t);
     knot.update(t);
   }

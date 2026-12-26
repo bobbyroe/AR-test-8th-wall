@@ -4,7 +4,7 @@ import * as THREE from "three";
 // The patch is ~1370px wide in the 1400px aligned images, and the crop is 1080px tall.
 const PATCH_RADIUS = 1370 / 1080 / 2;
 
-export default function getPatchOverlay({ color = 0x44ddaa, opacity = 0.35 } = {}) {
+export default function getPatchOverlay({ color = "#000000", opacity = 0.1 } = {}) {
   const geo = new THREE.CircleGeometry(PATCH_RADIUS, 64);
   const mat = new THREE.MeshBasicMaterial({
     color,
