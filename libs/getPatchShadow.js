@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
 // Invisible plane lying on the patch that only shows shadows, plus the light that casts them.
+// It also writes depth, which hides anything still below the patch as the text emerges.
 export default function getPatchShadow({ opacity = 0.45, softness = 6 } = {}) {
   const mesh = new THREE.Group();
 
@@ -14,7 +15,6 @@ export default function getPatchShadow({ opacity = 0.45, softness = 6 } = {}) {
     blendDst: THREE.OneMinusSrcAlphaFactor,
     blendSrcAlpha: THREE.ZeroFactor,
     blendDstAlpha: THREE.OneFactor,
-    depthWrite: false,
   });
   const plane = new THREE.Mesh(geo, mat);
   plane.receiveShadow = true;

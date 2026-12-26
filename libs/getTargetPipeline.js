@@ -24,6 +24,8 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
   // until it's lost, then hand over to another that's still in view.
   const inView = new Map();
   let activeName = null;
+  let hiddenTime = -Infinity;
+  const replayDelay = 1000; // ms out of sight before the entrance plays again
 
   // With world tracking the patch holds still while the camera moves, so easing
   // hides jitter. Without it the patch does the moving, and easing would lag.
@@ -54,6 +56,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     activeName ??= detail.name;
     if (detail.name !== activeName) return;
     placeAnchor(detail);
+    if (!anchor.visible && performance.now() - hiddenTime > replayDelay) text.play();
     anchor.visible = true;
     hint.setVisible(false);
   }
@@ -67,6 +70,7 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     // with world tracking, leave the content where the patch was last seen
     if (isPersistent) return;
     anchor.visible = Boolean(next);
+    if (!next) hiddenTime = performance.now();
     hint.setVisible(!next);
   }
 

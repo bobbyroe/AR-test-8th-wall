@@ -3,14 +3,19 @@ import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
+const easeOutCubic = (x) => 1 - (1 - x) ** 3;
+const easeOutBack = (x) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
+
 // The font file only holds 天山 and katakana. See the README to add characters.
 export default function getText({
   bevel = 0.02,
   color = "#4a6bff",
   depth = 0.08,
+  duration = 1.6, // seconds for each character to emerge
   path = "./fonts/yuji-syuku-subset.json",
   size = 0.42,
   spacing = 0.92, // distance between stacked characters, relative to size
+  stagger = 0.3, // seconds between characters
   text = "天山",
   z = 0.14, // height of the text's center above the patch
 } = {}) {
@@ -21,35 +26,61 @@ export default function getText({
     transmission: 1,
     thickness: 0.3,
   });
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
-  mesh.castShadow = true;
-  mesh.position.z = z;
-  mesh.visible = false;
+  const mesh = new THREE.Group();
+  const chars = [];
 
   new FontLoader().load(path, (font) => {
-    // three.js uses the ascender as the step between stacked characters
-    font.data.ascender = font.data.resolution * spacing;
-    const geo = new TextGeometry(text, {
-      font,
-      size,
-      depth,
-      direction: "tb",
-      curveSegments: 6,
-      bevelEnabled: true,
-      bevelThickness: bevel,
-      bevelSize: bevel,
-      bevelOffset: -bevel * 0.5, // keeps the strokes from getting much fatter
-      bevelSegments: 5,
+    [...text].forEach((char, i, all) => {
+      const geo = new TextGeometry(char, {
+        font,
+        size,
+        depth,
+        curveSegments: 6,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelOffset: -bevel * 0.5, // keeps the strokes from getting much fatter
+        bevelSegments: 5,
+      });
+      // TextGeometry is flat shaded, so blend the normals across the rounded edges
+      const charMesh = new THREE.Mesh(toCreasedNormals(geo, Math.PI / 3), mat);
+      charMesh.geometry.center();
+      charMesh.castShadow = true;
+      charMesh.position.y = ((all.length - 1) / 2 - i) * size * spacing;
+      charMesh.visible = false;
+      mesh.add(charMesh);
+      chars.push(charMesh);
     });
-    // TextGeometry is flat shaded, so blend the normals across the rounded edges
-    mesh.geometry = toCreasedNormals(geo, Math.PI / 3);
-    mesh.geometry.center();
-    mesh.visible = true;
   });
 
-  function update(t) {
-    mesh.position.z = z + Math.sin(t * 1.5) * 0.03;
+  let startTime = null;
+  let shouldPlay = false;
+
+  function play() {
+    shouldPlay = true;
   }
 
-  return { mesh, update };
+  // Each character rises out of the patch upright and spinning, then tips back to lie flat
+  function update(t) {
+    if (shouldPlay && chars.length) {
+      shouldPlay = false;
+      startTime = t;
+    }
+    if (startTime === null) return;
+
+    const { clamp, lerp } = THREE.MathUtils;
+    chars.forEach((char, i) => {
+      const p = (t - startTime - i * stagger) / duration;
+      const rise = easeOutCubic(clamp(p / 0.6, 0, 1));
+      const settle = clamp((p - 0.45) / 0.55, 0, 1);
+      const bob = Math.sin((t - startTime) * 1.5) * 0.03 * settle;
+
+      char.visible = p > 0;
+      char.position.z = lerp(lerp(-size * 0.6, size * 0.6, rise), z, easeOutCubic(settle)) + bob;
+      char.rotation.x = (1 - easeOutBack(settle)) * Math.PI * 0.5;
+      char.rotation.y = (1 - rise) * Math.PI;
+    });
+  }
+
+  return { mesh, play, update };
 }
