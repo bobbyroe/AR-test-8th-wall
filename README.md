@@ -34,6 +34,8 @@ cloudflared tunnel --url http://localhost:8080
 
 Add content to `anchor`. One unit is the height of the cropped target, and +Z points out of the patch.
 
+Tap or click anywhere to replay the entrance animation while the knot is showing.
+
 ## World tracking
 
 On phones, world tracking keeps the content in place when the patch is lost, then eases it back into line when the patch is found again. The content stays at that spot in the room, so it won't follow a patch that moves while out of view.

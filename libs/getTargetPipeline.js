@@ -78,6 +78,12 @@ export default function getTargetPipeline({ targetNames = [], isPersistent = fal
     hint.setVisible(!next);
   }
 
+  // tap anywhere to replay the entrance
+  function handlePointerDown() {
+    if (anchor.visible) knot.play();
+  }
+  window.addEventListener("pointerdown", handlePointerDown, false);
+
   function onStart() {
     const { scene, camera, renderer, cameraTexture } = XR8.Threejs.xrScene();
     scene.add(anchor);
